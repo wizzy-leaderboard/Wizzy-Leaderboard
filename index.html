@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wizzy Leaderboard</title>
+  <title>Wizard Liga &amp; Leaderboard</title>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
@@ -310,7 +310,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>Wizzy Leaderboard</h1>
+      <h1>Wizard Liga &amp; Leaderboard</h1>
+      <p>Ewige Tabelle, Live-Statistiken &amp; Rundenrekorde</p>
     </header>
 
     <div id="demoBanner" class="demo-banner">
@@ -399,7 +400,7 @@
       const playersMap = {};
       const gamesMap = {};
 
-      let bestRoundPoints = { val: -Infinity, player: "-", info: "" };
+      let bestGameScore = { val: -Infinity, player: "-", info: "" };
       let worstRoundPoints = { val: Infinity, player: "-", info: "" };
       let mostTricksRound = { val: -Infinity, player: "-", info: "" };
       let zeroStreakCount = {};
@@ -437,9 +438,7 @@
           zeroStreakCount[player] = (zeroStreakCount[player] || 0) + 1;
         }
 
-        if (points > bestRoundPoints.val) {
-          bestRoundPoints = { val: points, player, info: `Spiel #${gameId}, Runde ${round} (${tricks} Stiche)` };
-        }
+
         if (points < worstRoundPoints.val) {
           worstRoundPoints = { val: points, player, info: `Spiel #${gameId}, Runde ${round} (${bid} angesagt, ${tricks} gemacht)` };
         }
@@ -464,6 +463,10 @@
           if (sc === maxScore && playersMap[player]) {
             playersMap[player].wins += 1;
           }
+          if (sc > bestGameScore.val) {
+            const dateStr = game.date ? ` (${game.date})` : "";
+            bestGameScore = { val: sc, player, info: `Spiel #${game.id}${dateStr}` };
+          }
         });
       });
 
@@ -486,7 +489,7 @@
       return {
         players: playersList,
         games: gamesList.reverse(),
-        records: { bestRoundPoints, worstRoundPoints, mostTricksRound, zeroKing }
+        records: { bestGameScore, worstRoundPoints, mostTricksRound, zeroKing }
       };
     }
 
@@ -516,10 +519,10 @@
       const rec = data.records;
       document.getElementById("recordsGrid").innerHTML = `
         <div class="record-card">
-          <div class="label">Rekord-Runde</div>
-          <div class="value pos">${rec.bestRoundPoints.val > -Infinity ? "+" + rec.bestRoundPoints.val + " Pkt." : "-"}</div>
-          <div class="holder">${rec.bestRoundPoints.player}</div>
-          <div class="sub">${rec.bestRoundPoints.info}</div>
+          <div class="label">Rekord-Sieg</div>
+          <div class="value pos">${rec.bestGameScore.val > -Infinity ? rec.bestGameScore.val + " Pkt." : "-"}</div>
+          <div class="holder">${rec.bestGameScore.player}</div>
+          <div class="sub">${rec.bestGameScore.info}</div>
         </div>
         <div class="record-card">
           <div class="label">Meiste Stiche (Getroffen)</div>
