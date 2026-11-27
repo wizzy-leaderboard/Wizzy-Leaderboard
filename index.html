@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizard Liga &amp; Leaderboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.15);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --green: #10b981;
+      --red: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #c4b5fd, #8b5cf6, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.35rem;
+    }
+
+    .demo-banner {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.88rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .demo-banner code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      color: #fff;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls-left {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    .last-updated {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Rekord-Karten */
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .record-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .record-card .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .record-card .value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-card .holder {
+      font-size: 0.88rem;
+      color: #c4b5fd;
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .record-card .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Tabelle */
+    .table-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 720px;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover { color: var(--text); }
+
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      font-size: 0.95rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--card-hover); }
+
+    .rank {
+      font-weight: 800;
+      width: 55px;
+    }
+
+    .rank-1 { color: var(--gold); }
+    .rank-2 { color: var(--silver); }
+    .rank-3 { color: var(--bronze); }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: #c4b5fd;
+    }
+
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+
+    /* Letzte Spiele */
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.9rem;
+      color: var(--text);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      padding: 1rem 1.1rem;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.25rem 0;
+      font-size: 0.9rem;
+    }
+
+    .game-row.winner {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .error-box {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid var(--red);
+      color: #fecdd3;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Wizard Liga &amp; Leaderboard</h1>
+      <p>Live-Statistiken, Ewige Tabelle &amp; Rundenrekorde</p>
+    </header>
+
+    <div id="demoBanner" class="demo-banner">
+      <strong>Vorschau-Modus aktiv:</strong> Du siehst gerade Beispieldaten. Trage oben in der HTML-Datei bei <code>SHEET_CSV_URL</code> deinen veröffentlichten Google-Sheets-CSV-Link ein!
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div class="controls">
+      <div class="controls-left">
+        <label for="sortSelect" style="font-size: 0.85rem; color: var(--muted);">Sortieren nach:</label>
+        <select id="sortSelect">
+          <option value="totalPoints">Gesamtpunkte</option>
+          <option value="wins">Siege</option>
+          <option value="winRate">Siegquote (%)</option>
+          <option value="avgPoints">Ø Punkte / Spiel</option>
+          <option value="hitRate">Ansage-Trefferquote (%)</option>
+        </select>
+        <button id="refreshBtn" title="Daten neu laden">Aktualisieren</button>
+      </div>
+      <div class="last-updated" id="lastUpdated">Lade Daten...</div>
+    </div>
+
+    <!-- Rekord-Karten -->
+    <section class="records-grid" id="recordsGrid"></section>
+
+    <!-- Haupttabelle -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Spieler</th>
+            <th>Gesamtpunkte</th>
+            <th>Spiele</th>
+            <th>Siege</th>
+            <th>Siegquote</th>
+            <th>Ø / Spiel</th>
+            <th>Trefferquote</th>
+            <th>Runden-Rekord</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Letzte Spiele -->
+    <section>
+      <h2>Letzte Spiele</h2>
+      <div class="games-grid" id="recentGamesGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEIN VERÖFFENTLICHTER GOOGLE-SHEETS-CSV-LINK:
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmuM1yZlO9ISetJ0-Rvofab-ulJjlmzkXqQulubsWxGcJZj03C6QmuCr4bJk0g8Ir9s7drNrPYCTkt/pub?gid=0&single=true&output=csv";
+    // =========================================================================
+
+    const DEMO_DATA = [
+      { "Spiel-ID": "1", "Datum": "2026-11-10", "Runde": "1", "Spieler": "Robsi", "Angesagt": "1", "Stiche": "1", "Punkte": "30" }
+    ];
+
+    let parsedRows = [];
+
+    function parseNumber(val) {
+      if (val === undefined || val === null || val === "") return 0;
+      const cleaned = String(val).replace(",", ".").trim();
+      const num = Number(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function calcRoundPoints(bid, tricks, rawPoints) {
+      if (rawPoints !== undefined && rawPoints !== null && String(rawPoints).trim() !== "") {
+        return parseNumber(rawPoints);
+      }
+      return bid === tricks ? 20 + tricks * 10 : -Math.abs(bid - tricks) * 10;
+    }
+
+    function analyzeData(rows) {
+      const validRows = rows.filter(r => r["Spieler"] && String(r["Spieler"]).trim() !== "");
+      const playersMap = {};
+      const gamesMap = {};
+
+      let bestRoundPoints = { val: -Infinity, player: "-", info: "" };
+      let worstRoundPoints = { val: Infinity, player: "-", info: "" };
+      let mostTricksRound = { val: -Infinity, player: "-", info: "" };
+      let zeroStreakCount = {};
+
+      validRows.forEach(row => {
+        const player = String(row["Spieler"]).trim();
+        const gameId = String(row["Spiel-ID"] || "1").trim();
+        const date = String(row["Datum"] || "").trim();
+        const round = String(row["Runde"] || "?").trim();
+        const bid = parseNumber(row["Angesagt"]);
+        const tricks = parseNumber(row["Stiche"]);
+        const points = calcRoundPoints(bid, tricks, row["Punkte"]);
+        const isHit = (bid === tricks);
+
+        if (!playersMap[player]) {
+          playersMap[player] = {
+            name: player,
+            totalPoints: 0,
+            roundsPlayed: 0,
+            hits: 0,
+            gamesSet: new Set(),
+            wins: 0,
+            bestRound: -Infinity
+          };
+        }
+
+        const p = playersMap[player];
+        p.totalPoints += points;
+        p.roundsPlayed += 1;
+        if (isHit) p.hits += 1;
+        p.gamesSet.add(gameId);
+        if (points > p.bestRound) p.bestRound = points;
+
+        if (bid === 0 && tricks === 0) {
+          zeroStreakCount[player] = (zeroStreakCount[player] || 0) + 1;
+        }
+
+        if (points > bestRoundPoints.val) {
+          bestRoundPoints = { val: points, player, info: `Spiel #${gameId}, Runde ${round} (${tricks} Stiche)` };
+        }
+        if (points < worstRoundPoints.val) {
+          worstRoundPoints = { val: points, player, info: `Spiel #${gameId}, Runde ${round} (${bid} angesagt, ${tricks} gemacht)` };
+        }
+        // Stich-Rekord zählt NUR, wenn die Ansage auch getroffen wurde!
+        if (isHit && tricks > mostTricksRound.val) {
+          mostTricksRound = { val: tricks, player, info: `Spiel #${gameId}, Runde ${round} (+${points} Pkt., angesagt & getroffen)` };
+        }
+
+        if (!gamesMap[gameId]) {
+          gamesMap[gameId] = { id: gameId, date, scores: {} };
+        }
+        if (!gamesMap[gameId].date && date) gamesMap[gameId].date = date;
+        gamesMap[gameId].scores[player] = (gamesMap[gameId].scores[player] || 0) + points;
+      });
+
+      const gamesList = Object.values(gamesMap);
+      gamesList.forEach(game => {
+        let maxScore = -Infinity;
+        Object.values(game.scores).forEach(sc => {
+          if (sc > maxScore) maxScore = sc;
+        });
+        Object.entries(game.scores).forEach(([player, sc]) => {
+          if (sc === maxScore && playersMap[player]) {
+            playersMap[player].wins += 1;
+          }
+        });
+      });
+
+      let zeroKing = { player: "-", val: 0 };
+      Object.entries(zeroStreakCount).forEach(([player, count]) => {
+        if (count > zeroKing.val) zeroKing = { player, val: count };
+      });
+
+      const playersList = Object.values(playersMap).map(p => {
+        const gamesCount = p.gamesSet.size;
+        return {
+          ...p,
+          games: gamesCount,
+          winRate: gamesCount > 0 ? (p.wins / gamesCount) * 100 : 0,
+          avgPoints: gamesCount > 0 ? p.totalPoints / gamesCount : 0,
+          hitRate: p.roundsPlayed > 0 ? (p.hits / p.roundsPlayed) * 100 : 0
+        };
+      });
+
+      return {
+        players: playersList,
+        games: gamesList.reverse(),
+        records: { bestRoundPoints, worstRoundPoints, mostTricksRound, zeroKing }
+      };
+    }
+
+    function render(data) {
+      const sortBy = document.getElementById("sortSelect").value;
+      const sortedPlayers = [...data.players].sort((a, b) => b[sortBy] - a[sortBy]);
+
+      const rec = data.records;
+      document.getElementById("recordsGrid").innerHTML = `
+        <div class="record-card">
+          <div class="label">Rekord-Runde (Punkte)</div>
+          <div class="value pos">${rec.bestRoundPoints.val > -Infinity ? "+" + rec.bestRoundPoints.val + " Pkt." : "-"}</div>
+          <div class="holder">${rec.bestRoundPoints.player}</div>
+          <div class="sub">${rec.bestRoundPoints.info}</div>
+        </div>
+        <div class="record-card">
+          <div class="label">Meiste Stiche (Getroffen)</div>
+          <div class="value">${rec.mostTricksRound.val > -Infinity ? rec.mostTricksRound.val + " Stiche" : "-"}</div>
+          <div class="holder">${rec.mostTricksRound.player}</div>
+          <div class="sub">${rec.mostTricksRound.info}</div>
+        </div>
+        <div class="record-card">
+          <div class="label">Größter Absturz</div>
+          <div class="value neg">${rec.worstRoundPoints.val < Infinity ? rec.worstRoundPoints.val + " Pkt." : "-"}</div>
+          <div class="holder">${rec.worstRoundPoints.player}</div>
+          <div class="sub">${rec.worstRoundPoints.info}</div>
+        </div>
+        <div class="record-card">
+          <div class="label">Null-Ansagen-König</div>
+          <div class="value">${rec.zeroKing.val}x</div>
+          <div class="holder">${rec.zeroKing.player}</div>
+          <div class="sub">Erfolgreiche 0-Stich-Runden</div>
+        </div>
+      `;
+
+      document.getElementById("leaderboardBody").innerHTML = sortedPlayers.map((p, idx) => {
+        const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+        const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
+        const ptsClass = p.totalPoints >= 0 ? "pos" : "neg";
+        return `
+          <tr>
+            <td class="rank ${rankClass}">${medal}${idx + 1}.</td>
+            <td class="player-name">${p.name}</td>
+            <td class="${ptsClass}">${p.totalPoints}</td>
+            <td>${p.games}</td>
+            <td><strong>${p.wins}</strong></td>
+            <td><span class="badge">${p.winRate.toFixed(0)} %</span></td>
+            <td>${p.avgPoints.toFixed(1)}</td>
+            <td>${p.hitRate.toFixed(0)} %</td>
+            <td>${p.bestRound > -Infinity ? "+" + p.bestRound : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("recentGamesGrid").innerHTML = data.games.slice(0, 6).map(g => {
+        const entries = Object.entries(g.scores).sort((a, b) => b[1] - a[1]);
+        const topScore = entries.length ? entries[0][1] : 0;
+        const rowsHtml = entries.map(([name, score]) => `
+          <div class="game-row ${score === topScore ? "winner" : ""}">
+            <span>${score === topScore ? "👑 " : ""}${name}</span>
+            <span>${score} Pkt.</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="game-card">
+            <div class="game-header">
+              <span><strong>Spiel #${g.id}</strong></span>
+              <span>${g.date || "Ohne Datum"}</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchWithFallback(url) {
+      try {
+        const res = await fetch(url, { redirect: "follow" });
+        if (res.ok) {
+          const text = await res.text();
+          if (text && !text.trim().startsWith("<!DOCTYPE html")) return text;
+        }
+      } catch (e) {}
+
+      const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+      const proxyRes = await fetch(proxyUrl);
+      if (!proxyRes.ok) throw new Error("Proxy HTTP " + proxyRes.status);
+      return await proxyRes.text();
+    }
+
+    async function loadData() {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.style.display = "none";
+
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("HIER_DEINEN_GOOGLE_SHEETS")) {
+        document.getElementById("demoBanner").style.display = "block";
+        parsedRows = DEMO_DATA;
+        render(analyzeData(parsedRows));
+        document.getElementById("lastUpdated").textContent = "Vorschau-Daten aktiv";
+        return;
+      }
+
+      document.getElementById("demoBanner").style.display = "none";
+      document.getElementById("lastUpdated").textContent = "Aktualisiere...";
+
+      const separator = SHEET_CSV_URL.includes("?") ? "&" : "?";
+      const freshUrl = `${SHEET_CSV_URL}${separator}t=${Date.now()}`;
+
+      try {
+        const csvText = await fetchWithFallback(freshUrl);
+        const results = Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true
+        });
+        parsedRows = results.data;
+        render(analyzeData(parsedRows));
+        const now = new Date();
+        document.getElementById("lastUpdated").textContent =
+          "Zuletzt geladen: " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+      } catch (err) {
+        errorBox.style.display = "block";
+        const isLocalFile = window.location.protocol === "file:";
+        errorBox.innerHTML = isLocalFile
+          ? "<strong>Hinweis (Lokale Datei):</strong> Dein Browser blockiert Google-Sheets-Abrufe aus Sicherheitsgründen (CORS), wenn du die Datei direkt per Doppelklick (<code>file://</code>) öffnest. Sobald du sie auf <strong>Netlify Drop</strong> oder <strong>GitHub Pages</strong> hochlädst, funktioniert der Abruf!"
+          : "<strong>Fehler beim Laden:</strong> Die Google-Sheets-CSV konnte nicht abgerufen werden (" + err.message + "). Prüfe, ob das Tabellenblatt unter <em>Datei → Teilen → Im Web veröffentlichen</em> aktiv ist.";
+        document.getElementById("lastUpdated").textContent = "Fehler beim Laden";
+      }
+    }
+
+    document.getElementById("sortSelect").addEventListener("change", () => {
+      render(analyzeData(parsedRows));
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+
+    loadData();
+  </script>
+</body>
+</html>
