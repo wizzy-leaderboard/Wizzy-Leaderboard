@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wizzy Leaderboard</title>
+  <title>Wizard Liga &amp; Leaderboard</title>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
@@ -29,7 +29,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 1.5rem 1rem 4rem;
+      padding: 1.25rem 0.85rem 4rem;
     }
 
     .container {
@@ -39,11 +39,11 @@
 
     header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.4rem;
     }
 
     header h1 {
-      font-size: 2.1rem;
+      font-size: 1.85rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       background: linear-gradient(135deg, #c4b5fd, #8b5cf6, #38bdf8);
@@ -53,8 +53,8 @@
 
     header p {
       color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
     }
 
     .demo-banner {
@@ -64,15 +64,8 @@
       padding: 0.75rem 1rem;
       border-radius: 0.75rem;
       font-size: 0.88rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
       display: none;
-    }
-
-    .demo-banner code {
-      background: rgba(0, 0, 0, 0.3);
-      padding: 0.1rem 0.35rem;
-      border-radius: 0.3rem;
-      color: #fff;
     }
 
     /* Controls */
@@ -81,23 +74,24 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
     }
 
     .controls-left {
       display: flex;
       gap: 0.5rem;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     select, button {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.5rem 0.85rem;
+      padding: 0.45rem 0.75rem;
       border-radius: 0.6rem;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -106,95 +100,74 @@
     }
 
     .last-updated {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
-    /* Rekord-Karten */
-    .records-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .record-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 0.9rem;
-      padding: 1.1rem 1.2rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .record-card .label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .record-card .value {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .record-card .holder {
-      font-size: 0.88rem;
-      color: #c4b5fd;
-      margin-top: 0.25rem;
-      font-weight: 600;
-    }
-
-    .record-card .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Tabelle */
+    /* Tabelle (jetzt ganz oben & mobil optimiert mit Sticky-Spalte) */
     .table-wrapper {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 0.9rem;
       overflow-x: auto;
-      margin-bottom: 2rem;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1.75rem;
+      position: relative;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      min-width: 720px;
+      min-width: 650px;
     }
 
     th {
-      background: rgba(15, 23, 42, 0.55);
+      background: #162033;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 0.9rem 1rem;
+      padding: 0.8rem 0.85rem;
       border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
+      white-space: nowrap;
     }
 
-    th:hover { color: var(--text); }
-
     td {
-      padding: 0.9rem 1rem;
+      padding: 0.8rem 0.85rem;
       border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      white-space: nowrap;
     }
 
     tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--card-hover); }
+    tbody tr:hover td { background: var(--card-hover); }
+
+    /* Erste beiden Spalten (# und Spieler) beim horizontalen Scrollen am Handy fixieren */
+    th:nth-child(1), td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--card);
+      width: 48px;
+      padding-right: 0.4rem;
+    }
+
+    th:nth-child(2), td:nth-child(2) {
+      position: sticky;
+      left: 48px;
+      z-index: 2;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+    }
+
+    th:nth-child(1), th:nth-child(2) {
+      background: #162033;
+      z-index: 3;
+    }
 
     .rank {
       font-weight: 800;
-      width: 55px;
     }
 
     .rank-1 { color: var(--gold); }
@@ -203,14 +176,14 @@
 
     .player-name {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
     }
 
     .badge {
       display: inline-block;
-      padding: 0.15rem 0.5rem;
+      padding: 0.12rem 0.48rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       background: var(--accent-soft);
       color: #c4b5fd;
@@ -219,32 +192,83 @@
     .pos { color: var(--green); font-weight: 700; }
     .neg { color: var(--red); font-weight: 700; }
 
-    /* Letzte Spiele */
+    .scroll-hint {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: -1.35rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Sektions-Überschriften */
     h2 {
-      font-size: 1.2rem;
-      margin-bottom: 0.9rem;
+      font-size: 1.15rem;
+      margin-bottom: 0.85rem;
       color: var(--text);
     }
 
+    /* Rekord-Karten */
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+    }
+
+    .record-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1rem 1.15rem;
+    }
+
+    .record-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .record-card .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-card .holder {
+      font-size: 0.88rem;
+      color: #c4b5fd;
+      margin-top: 0.2rem;
+      font-weight: 600;
+    }
+
+    .record-card .sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Letzte Spiele */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
     }
 
     .game-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 0.8rem;
-      padding: 1rem 1.1rem;
+      padding: 0.95rem 1.05rem;
     }
 
     .game-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.55rem;
       padding-bottom: 0.4rem;
       border-bottom: 1px solid var(--border);
     }
@@ -252,8 +276,8 @@
     .game-row {
       display: flex;
       justify-content: space-between;
-      padding: 0.25rem 0;
-      font-size: 0.9rem;
+      padding: 0.22rem 0;
+      font-size: 0.88rem;
     }
 
     .game-row.winner {
@@ -267,16 +291,27 @@
       color: #fecdd3;
       padding: 1rem;
       border-radius: 0.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
       display: none;
       line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 680px) {
+      header h1 { font-size: 1.55rem; }
+      header p { font-size: 0.85rem; }
+      .records-grid { grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+      .record-card { padding: 0.85rem 0.9rem; }
+      .record-card .value { font-size: 1.25rem; }
+      .scroll-hint { display: block; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Wizzy Leaderboard</h1>
+      <h1>Wizard Liga &amp; Leaderboard</h1>
+      <p>Ewige Tabelle, Live-Statistiken &amp; Rundenrekorde</p>
     </header>
 
     <div id="demoBanner" class="demo-banner">
@@ -287,43 +322,47 @@
 
     <div class="controls">
       <div class="controls-left">
-        <label for="sortSelect" style="font-size: 0.85rem; color: var(--muted);">Sortieren nach:</label>
+        <label for="sortSelect" style="font-size: 0.82rem; color: var(--muted);">Sortieren:</label>
         <select id="sortSelect">
           <option value="totalPoints">Gesamtpunkte</option>
           <option value="wins">Siege</option>
           <option value="winRate">Siegquote (%)</option>
           <option value="avgPoints">Ø Punkte / Spiel</option>
-          <option value="hitRate">Ansage-Trefferquote (%)</option>
+          <option value="hitRate">Trefferquote (%)</option>
         </select>
         <button id="refreshBtn" title="Daten neu laden">Aktualisieren</button>
       </div>
       <div class="last-updated" id="lastUpdated">Lade Daten...</div>
     </div>
 
-    <!-- Rekord-Karten -->
-    <section class="records-grid" id="recordsGrid"></section>
-
-    <!-- Haupttabelle -->
+    <!-- 1. Haupttabelle direkt ganz oben -->
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
             <th>#</th>
             <th>Spieler</th>
-            <th>Gesamtpunkte</th>
+            <th>Punkte</th>
             <th>Spiele</th>
             <th>Siege</th>
-            <th>Siegquote</th>
+            <th>Quote</th>
             <th>Ø / Spiel</th>
-            <th>Trefferquote</th>
-            <th>Runden-Rekord</th>
+            <th>Treffer</th>
+            <th>Rekord</th>
           </tr>
         </thead>
         <tbody id="leaderboardBody"></tbody>
       </table>
     </div>
+    <div class="scroll-hint">← Tabelle seitlich wischen für mehr Stats →</div>
 
-    <!-- Letzte Spiele -->
+    <!-- 2. Rekord-Karten darunter -->
+    <section>
+      <h2>Rekorde &amp; Highlights</h2>
+      <div class="records-grid" id="recordsGrid"></div>
+    </section>
+
+    <!-- 3. Letzte Spiele -->
     <section>
       <h2>Letzte Spiele</h2>
       <div class="games-grid" id="recentGamesGrid"></div>
@@ -405,9 +444,8 @@
         if (points < worstRoundPoints.val) {
           worstRoundPoints = { val: points, player, info: `Spiel #${gameId}, Runde ${round} (${bid} angesagt, ${tricks} gemacht)` };
         }
-        // Stich-Rekord zählt NUR, wenn die Ansage auch getroffen wurde!
         if (isHit && tricks > mostTricksRound.val) {
-          mostTricksRound = { val: tricks, player, info: `Spiel #${gameId}, Runde ${round} (+${points} Pkt., angesagt & getroffen)` };
+          mostTricksRound = { val: tricks, player, info: `Spiel #${gameId}, Runde ${round} (+${points} Pkt., getroffen)` };
         }
 
         if (!gamesMap[gameId]) {
@@ -457,10 +495,29 @@
       const sortBy = document.getElementById("sortSelect").value;
       const sortedPlayers = [...data.players].sort((a, b) => b[sortBy] - a[sortBy]);
 
+      document.getElementById("leaderboardBody").innerHTML = sortedPlayers.map((p, idx) => {
+        const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const ptsClass = p.totalPoints >= 0 ? "pos" : "neg";
+        return `
+          <tr>
+            <td class="rank ${rankClass}">${medal}</td>
+            <td class="player-name">${p.name}</td>
+            <td class="${ptsClass}">${p.totalPoints}</td>
+            <td>${p.games}</td>
+            <td><strong>${p.wins}</strong></td>
+            <td><span class="badge">${p.winRate.toFixed(0)} %</span></td>
+            <td>${p.avgPoints.toFixed(1)}</td>
+            <td>${p.hitRate.toFixed(0)} %</td>
+            <td>${p.bestRound > -Infinity ? "+" + p.bestRound : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
       const rec = data.records;
       document.getElementById("recordsGrid").innerHTML = `
         <div class="record-card">
-          <div class="label">Rekord-Runde (Punkte)</div>
+          <div class="label">Rekord-Runde</div>
           <div class="value pos">${rec.bestRoundPoints.val > -Infinity ? "+" + rec.bestRoundPoints.val + " Pkt." : "-"}</div>
           <div class="holder">${rec.bestRoundPoints.player}</div>
           <div class="sub">${rec.bestRoundPoints.info}</div>
@@ -484,25 +541,6 @@
           <div class="sub">Erfolgreiche 0-Stich-Runden</div>
         </div>
       `;
-
-      document.getElementById("leaderboardBody").innerHTML = sortedPlayers.map((p, idx) => {
-        const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
-        const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
-        const ptsClass = p.totalPoints >= 0 ? "pos" : "neg";
-        return `
-          <tr>
-            <td class="rank ${rankClass}">${medal}${idx + 1}.</td>
-            <td class="player-name">${p.name}</td>
-            <td class="${ptsClass}">${p.totalPoints}</td>
-            <td>${p.games}</td>
-            <td><strong>${p.wins}</strong></td>
-            <td><span class="badge">${p.winRate.toFixed(0)} %</span></td>
-            <td>${p.avgPoints.toFixed(1)}</td>
-            <td>${p.hitRate.toFixed(0)} %</td>
-            <td>${p.bestRound > -Infinity ? "+" + p.bestRound : "-"}</td>
-          </tr>
-        `;
-      }).join("");
 
       document.getElementById("recentGamesGrid").innerHTML = data.games.slice(0, 6).map(g => {
         const entries = Object.entries(g.scores).sort((a, b) => b[1] - a[1]);
@@ -569,13 +607,13 @@
         render(analyzeData(parsedRows));
         const now = new Date();
         document.getElementById("lastUpdated").textContent =
-          "Zuletzt geladen: " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+          "Stand: " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
       } catch (err) {
         errorBox.style.display = "block";
         const isLocalFile = window.location.protocol === "file:";
         errorBox.innerHTML = isLocalFile
-          ? "<strong>Hinweis (Lokale Datei):</strong> Dein Browser blockiert Google-Sheets-Abrufe aus Sicherheitsgründen (CORS), wenn du die Datei direkt per Doppelklick (<code>file://</code>) öffnest. Sobald du sie auf <strong>Netlify Drop</strong> oder <strong>GitHub Pages</strong> hochlädst, funktioniert der Abruf!"
-          : "<strong>Fehler beim Laden:</strong> Die Google-Sheets-CSV konnte nicht abgerufen werden (" + err.message + "). Prüfe, ob das Tabellenblatt unter <em>Datei → Teilen → Im Web veröffentlichen</em> aktiv ist.";
+          ? "<strong>Hinweis (Lokale Datei):</strong> Dein Browser blockiert Google-Sheets-Abrufe, wenn die Datei lokal per Doppelklick geöffnet wird. Auf GitHub Pages funktioniert der Abruf!"
+          : "<strong>Fehler beim Laden:</strong> Die Google-Sheets-CSV konnte nicht abgerufen werden (" + err.message + ").";
         document.getElementById("lastUpdated").textContent = "Fehler beim Laden";
       }
     }
